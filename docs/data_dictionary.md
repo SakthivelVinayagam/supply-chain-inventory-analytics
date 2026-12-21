@@ -123,3 +123,24 @@ zero, the fill rate is undefined rather than zero.
 
 Cross-field validation must enforce all stated date ordering and quantity
 constraints before records are loaded into the database.
+
+## Cleaning and missing-value policy
+
+The Day 4 cleaning pipeline follows these rules and never invents identifiers,
+dates, quantities, costs, rates, or other critical business values:
+
+| Column group | Missing-value rule | Normalization and invalid-record rule |
+|---|---|---|
+| Primary and foreign-key IDs | Never imputed; missing values are rejected | Leading/trailing whitespace is removed, but case and internal characters are preserved; invalid formats are rejected |
+| Supplier name | Never imputed; missing or blank values are rejected | Leading/trailing whitespace is removed; internal text is preserved |
+| Required dates | Never imputed; missing or unparseable values are rejected | Valid values are normalized to `YYYY-MM-DD` |
+| Shipment `delivery_date` | May be missing for `pending`, `in_transit`, `delayed`, or `cancelled`; required for `delivered` | A supplied invalid date or a date before dispatch is rejected |
+| Quantities and lead time | Never imputed; missing, nonnumeric, or fractional values are rejected | Converted to integers only after validation; range and cross-column failures are rejected |
+| Costs, scores, and rates | Never imputed; missing or nonnumeric values are rejected | Converted to numeric values; documented ranges are enforced |
+| Shipment status | Never imputed | Trimmed, lowercased, and spaces/hyphens normalized to underscores; unknown categories are rejected |
+
+Exact duplicate rows are collapsed to one record and counted in the cleaning
+report. Rows sharing a primary key but containing conflicting business values
+are quarantined rather than silently choosing one version. Foreign-key orphans
+are also quarantined. Every invalid output retains `_source_row_number` and an
+`invalid_reason` in `data/processed/<dataset>_invalid.csv`.

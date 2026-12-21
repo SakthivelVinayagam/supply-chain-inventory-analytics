@@ -1,0 +1,1 @@
+_source_row_number,purchase_order_id,supplier_id,product_id,warehouse_id,order_date,expected_delivery_date,ordered_quantity,received_quantity,rejected_quantity,invalid_reason

@@ -1,0 +1,6 @@
+dataset,before_count,cleaned_count,invalid_count,exact_duplicates_removed
+suppliers,30,30,0,0
+purchase_orders,3000,3000,0,0
+shipments,3000,3000,0,0
+demand_history,365000,365000,0,0
+inventory,365000,365000,0,0
