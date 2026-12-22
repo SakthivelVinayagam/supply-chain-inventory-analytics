@@ -1,0 +1,6 @@
+dataset,record_count,valid_record_count,invalid_record_count,issue_count,pass_rate_percent,status
+suppliers,30,30,0,0,100.0,PASS
+purchase_orders,3000,3000,0,0,100.0,PASS
+shipments,3000,3000,0,0,100.0,PASS
+demand_history,365000,365000,0,0,100.0,PASS
+inventory,365000,365000,0,0,100.0,PASS
