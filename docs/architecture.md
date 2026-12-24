@@ -130,3 +130,30 @@ Connection settings are read from a local `.env` copied from `.env.example`.
 The `.env` file is ignored by Git and must contain the developer's own password.
 Port `5433` is used by this project to avoid conflicts with other local
 PostgreSQL instances that commonly bind to `5432`.
+
+## Day 7 ingestion
+
+With the schema and indexes installed and `.env` configured, run these
+commands from the repository root with the virtual environment active:
+
+```powershell
+python data/generate_data.py
+python -m src.data_cleaning
+python -m src.data_validation
+python -m database.load_data
+python -m database.load_data
+```
+
+The loader independently gates ingestion on validation. It creates product
+and warehouse masters before loading suppliers, orders, shipments, inventory,
+and demand. Synthetic master names use their IDs. Category and location use
+placeholders, product costs come from the latest available inventory snapshot
+(zero if unavailable), and warehouse capacities use peak observed daily stock
+with a minimum of one. These values are estimates, not master data.
+
+A single transaction covers all seven tables and the verification queries.
+Primary-key conflicts keep existing records, so the second run should insert
+zero rows. Changed source values for existing keys are not updates. Count
+mismatches and database errors abort the transaction. The loader displays
+expected and actual counts and samples of the order/shipment and daily
+inventory/demand joins.
